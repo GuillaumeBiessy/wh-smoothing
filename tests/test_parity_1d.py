@@ -7,13 +7,14 @@ Tolerances are those calibrated for WH's own non-regression tests (tests/testtha
   quarter step where Python keeps the previous iterate, 1.2e-9 relative gap on y_hat for q = 3). Both
   iterates sit at the optimum, so the penalized deviance, the REML criterion, the standard errors and the
   degrees of freedom keep the 1e-10 threshold, while the fitted values, residuals and the terms of the
-  penalized deviance follow the last step. Their thresholds (LAST_STEP) are the largest gaps measured on
-  2026-12-07 over the fixtures, times 4 (the margin of WH's own calibration). The cause was checked by
-  counting: 9 of the 443 PIRLS steps of these fixtures are reverted in Python, against 8 of 1229 in WH's
-  reference fits, the same order. The rounding of the last step also depends on the platform: on Linux
-  x86-64 (continuous integration, numpy and scipy wheels), the deviance of 1d_ml_fixed_q1 moved by 3.7e-9
-  while the penalized deviance stayed within 1e-10; its threshold is that gap times 4. The same fits
-  without step-halving check every output at 1e-10;
+  penalized deviance follow the last step. The cause was checked by counting: 9 of the 443 PIRLS steps of
+  these fixtures are reverted in Python, against 8 of 1229 in WH's reference fits, the same order. The
+  rounding of the last step also depends on the platform and on the versions of numpy and scipy, which move
+  the split of the penalized deviance between its two terms while their sum stays within 1e-13. The
+  thresholds of these outputs (LAST_STEP) are the largest gaps measured over the fixtures on Windows x86-64
+  and on Linux x86-64 (Python 3.11 with numpy 1.26 and scipy 1.11, Python 3.14 with current versions),
+  times 4, the margin of WH's own calibration. The same fits without step-halving check every output at
+  1e-10;
 - selected smoothing parameter: at most 1e-3 effective degree of freedom on sum(edf), and a relative gap
   below 1e-5 on the fitted values. A selected lambda is only defined up to the tolerances of the
   selection, and a criterion flat around its optimum lets lambda move with no visible effect on the fit.
@@ -31,8 +32,8 @@ from wh_smoothing import wh
 FIELDS = ["y_hat", "std_y_hat", "edf", "res", "wt"]
 DIAG = ["dev", "pen", "K", "sum_edf", "n_pos", "AIC", "BIC", "GCV", "REML"]
 # outputs that follow the last PIRLS step, and their thresholds: largest measured gap times 4 (module docstring)
-# measured: y_hat 1.2e-9, res 2.6e-8, dev 4.5e-10, pen 2.5e-9, AIC 1.7e-10, BIC 1.1e-10, GCV 4.5e-10
-LAST_STEP = {"y_hat": 5e-9, "res": 1e-7, "dev": 1.5e-8, "pen": 1e-8, "AIC": 7e-10, "BIC": 5e-10, "GCV": 2e-9}
+# measured: y_hat 1.2e-9, res 2.8e-8, dev 3.8e-9, pen 2.5e-9, AIC 9.2e-10, BIC 5.5e-10, GCV 3.8e-9
+LAST_STEP = {"y_hat": 5e-9, "res": 1.2e-7, "dev": 1.5e-8, "pen": 1e-8, "AIC": 4e-9, "BIC": 2.5e-9, "GCV": 1.5e-8}
 
 
 def run(case, positions):

@@ -46,7 +46,7 @@ jobs:
           # Lowest supported versions of Python and of the dependencies.
           - os: ubuntu-latest
             python: "3.11"
-            pins: "numpy==1.26.0 scipy==1.11.0 matplotlib==3.7.0 pandas==2.1.1"
+            pins: "numpy==1.26.0 scipy==1.11.1 matplotlib==3.7.0 pandas==2.1.1"
           - os: ubuntu-latest
             python: "3.14"
             pins: ""
