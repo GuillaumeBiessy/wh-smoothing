@@ -1,0 +1,115 @@
+name: build, test and publish
+
+# push to main: build and test.
+# manual run (workflow_dispatch): build, test and upload to TestPyPI.
+# tag v<version>: build, test and upload to PyPI (trusted publishing, no stored token).
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'GuillaumeBiessy/wh-smoothing' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+      - name: Check that a tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/wh_smoothing/__init__.py)
+          test "v$version" = "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  test:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lowest supported versions of Python and of the dependencies.
+          - os: ubuntu-latest
+            python: "3.11"
+            pins: "numpy==1.26.0 scipy==1.11.0 matplotlib==3.7.0 pandas==2.1.1"
+          - os: ubuntu-latest
+            python: "3.14"
+            pins: ""
+          - os: windows-latest
+            python: "3.14"
+            pins: ""
+          - os: macos-latest
+            python: "3.14"
+            pins: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Install the wheel
+        shell: bash
+        run: |
+          python -m pip install pytest pandas matplotlib ${{ matrix.pins }}
+          python -m pip install dist/*.whl ${{ matrix.pins }}
+          python -m pip list
+      - name: Run the tests against the installed wheel
+        shell: bash
+        run: |
+          mkdir run && cp -r tests run/ && cd run
+          python -c "import wh_smoothing, sys; print(wh_smoothing.__version__, wh_smoothing.__file__); sys.exit('site-packages' not in wh_smoothing.__file__)"
+          python -m pytest -q tests
+
+  testpypi:
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/wh-smoothing
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/wh-smoothing
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

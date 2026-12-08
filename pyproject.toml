@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wh-smoothing"
+dynamic = ["version"]
+description = "Whittaker-Henderson smoothing for the graduation of actuarial tables, in one and two dimensions"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Guillaume Biessy" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+keywords = [
+    "Whittaker-Henderson", "smoothing", "graduation", "actuarial", "mortality", "life insurance",
+    "penalized regression", "REML",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://github.com/GuillaumeBiessy/wh-smoothing"
+Documentation = "https://github.com/GuillaumeBiessy/wh-smoothing/blob/main/docs/vignette.md"
+Repository = "https://github.com/GuillaumeBiessy/wh-smoothing"
+Issues = "https://github.com/GuillaumeBiessy/wh-smoothing/issues"
+"R package WH" = "https://cran.r-project.org/package=WH"
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+test = ["pytest>=8", "pandas", "matplotlib>=3.7"]
+
+[tool.hatch.version]
+path = "src/wh_smoothing/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/wh_smoothing", "tests", "tools", "docs", "README.md", "LICENSE.md", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wh_smoothing"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
