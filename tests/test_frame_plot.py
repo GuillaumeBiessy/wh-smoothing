@@ -81,8 +81,9 @@ def test_plot_2d_trans(fit_2d, plt):
     """Unlike WH, the 2D plot applies trans: levels of rates, all positive, instead of log rates."""
     assert np.min(fit_2d.y_hat) < -3
     ax = fit_2d.plot(trans=np.exp)
-    levels = [c.levels for c in ax.collections if hasattr(c, "levels")][0]
-    assert np.min(levels) >= 0 and np.max(levels) < 2
+    # labels of the contour lines: matplotlib < 3.8 keeps its contour sets out of ax.collections
+    levels = [float(t.get_text()) for t in ax.texts]
+    assert levels and np.min(levels) >= 0 and np.max(levels) < 2
     plt.close("all")
 
 
